@@ -6,6 +6,10 @@ DB Info Plus is a fork of [DB Info](https://github.com/EiS94/db_info) by EiS94 (
 
 > 🇩🇪 Deutsch: [siehe unten](#deutsch)
 
+![Dashboard cards (DB Info Plus Card): search, results with bell and alert settings](https://raw.githubusercontent.com/mazencamper/db-info-plus-card/main/images/screenshot_search_settings.png)
+
+![Saved trips with live status and alerts per trip](https://raw.githubusercontent.com/mazencamper/db-info-plus-card/main/images/screenshot_saved_trips.png)
+
 ## Features
 
 - **Free search**: start and destination can be a stop, an address, a zone, a person or `📍 Aktueller Standort` (your phone's GPS). Departure or arrival time.
