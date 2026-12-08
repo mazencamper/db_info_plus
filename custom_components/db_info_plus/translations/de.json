@@ -1,0 +1,477 @@
+{
+  "config": {
+    "step": {
+      "custom_types": {
+        "title": "Verkehrsmittel auswählen",
+        "data": {
+          "Verkehrsmittel_Custom": "Verkehrsmittel"
+        },
+        "data_description": {
+          "Verkehrsmittel_Custom": "Nur Verbindungen mit diesen Verkehrsmitteln werden angezeigt."
+        }
+      },
+      "route": {
+        "title": "DB Info einrichten",
+        "description": "Wähle Start und Ziel (Person oder Zone mit Koordinaten) sowie die gewünschten Verkehrsmittel.",
+        "data": {
+          "Startpunkt": "Startpunkt",
+          "Ziel": "Ziel",
+          "Verkehrsmittel": "Verkehrsmittel",
+          "Update Intervall": "Update-Intervall (Minuten)",
+          "Max_Umstiege": "Max. Anzahl Umstiege"
+        },
+        "data_description": {
+          "Startpunkt": "Person oder Zone, von der aus Verbindungen gesucht werden. Es werden die aktuellen Koordinaten der Entität verwendet.",
+          "Ziel": "Person oder Zone, zu der Verbindungen gesucht werden.",
+          "Verkehrsmittel": "Welche Verkehrsmittel berücksichtigt werden. „Benutzerdefiniert“ öffnet einen weiteren Schritt zur Auswahl einzelner Verkehrsmittel.",
+          "Update Intervall": "Wie oft (in Minuten) die Verbindungen neu abgefragt werden.",
+          "Max_Umstiege": "Höchstzahl an Umstiegen pro Verbindung. „Unbegrenzt“ schränkt nicht ein."
+        }
+      },
+      "user": {
+        "title": "DB Info Plus einrichten",
+        "menu_options": {
+          "planner": "Fahrtplaner",
+          "route": "Route (fester Start und Ziel)"
+        }
+      },
+      "planner": {
+        "title": "Fahrtplaner",
+        "data": {
+          "push_on": "Push-Benachrichtigung",
+          "notify_service": "Benachrichtigungsdienst(e)",
+          "voice_on": "Sprachansage",
+          "voice_mode": "Sprachansage über",
+          "voice_script": "Sprach-Skript",
+          "tts_entity": "TTS-Dienst",
+          "tts_targets": "Lautsprecher",
+          "tts_voice": "TTS-Stimme (optional)",
+          "language": "Sprache der Meldungen",
+          "me": "Ich (für Aktueller Standort)",
+          "default_lead": "Standard-Vorlauf (Min)",
+          "leave_soon": "„Bald losgehen“-Erinnerung (Min vor dem Losgehen)",
+          "delay_threshold": "Verspätungsalarm ab (Min)",
+          "check_interval": "Prüfintervall (Min)",
+          "window": "Überwachung ab (Min vor Abfahrt)"
+        },
+        "data_description": {
+          "notify_service": "z.B. notify.mobile_app_mein_handy (mehrere mit Komma)",
+          "voice_script": "Bekommt den Text als Variable 'message'",
+          "tts_voice": "z.B. de_DE-thorsten-medium für Piper"
+        }
+      },
+      "reconfigure": {
+        "title": "Route ändern",
+        "description": "Neuen Start und neues Ziel für diese Route wählen. Entitäten, Karten und Automationen bleiben gleich.",
+        "data": {
+          "Startpunkt": "Start",
+          "Ziel": "Ziel"
+        }
+      }
+    },
+    "error": {
+      "no_entities_with_coordinates": "Keine Person- oder Zone-Entitäten mit Koordinaten gefunden.",
+      "cannot_connect": "Es konnte keine Verbindung für diese Route ermittelt werden. Prüfe Start/Ziel und versuche es erneut.",
+      "already_configured": "Eine Route mit diesem Start und Ziel gibt es schon."
+    },
+    "abort": {
+      "already_configured": "Für diese Start-Ziel-Kombination existiert bereits ein Eintrag.",
+      "reconfigure_successful": "Die Route wurde geändert.",
+      "reconfigure_not_supported": "Beim Fahrtplaner gibt es nichts neu einzurichten – bitte die Optionen benutzen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "DB Info Optionen",
+        "data": {
+          "Verkehrsmittel": "Verkehrsmittel",
+          "Update Intervall": "Update-Intervall (Minuten)",
+          "Max_Umstiege": "Max. Anzahl Umstiege"
+        },
+        "data_description": {
+          "Verkehrsmittel": "Welche Verkehrsmittel berücksichtigt werden. „Benutzerdefiniert“ öffnet einen weiteren Schritt zur Auswahl einzelner Verkehrsmittel.",
+          "Update Intervall": "Wie oft (in Minuten) die Verbindungen neu abgefragt werden.",
+          "Max_Umstiege": "Höchstzahl an Umstiegen pro Verbindung. „Unbegrenzt“ schränkt nicht ein."
+        }
+      },
+      "custom_types": {
+        "title": "Verkehrsmittel auswählen",
+        "data": {
+          "Verkehrsmittel_Custom": "Verkehrsmittel"
+        },
+        "data_description": {
+          "Verkehrsmittel_Custom": "Nur Verbindungen mit diesen Verkehrsmitteln werden angezeigt."
+        }
+      },
+      "planner": {
+        "title": "Fahrtplaner",
+        "data": {
+          "push_on": "Push-Benachrichtigung",
+          "notify_service": "Benachrichtigungsdienst(e)",
+          "voice_on": "Sprachansage",
+          "voice_mode": "Sprachansage über",
+          "voice_script": "Sprach-Skript",
+          "tts_entity": "TTS-Dienst",
+          "tts_targets": "Lautsprecher",
+          "tts_voice": "TTS-Stimme (optional)",
+          "language": "Sprache der Meldungen",
+          "me": "Ich (für Aktueller Standort)",
+          "default_lead": "Standard-Vorlauf (Min)",
+          "leave_soon": "„Bald losgehen“-Erinnerung (Min vor dem Losgehen)",
+          "delay_threshold": "Verspätungsalarm ab (Min)",
+          "check_interval": "Prüfintervall (Min)",
+          "window": "Überwachung ab (Min vor Abfahrt)"
+        },
+        "data_description": {
+          "notify_service": "z.B. notify.mobile_app_mein_handy (mehrere mit Komma)",
+          "voice_script": "Bekommt den Text als Variable 'message'",
+          "tts_voice": "z.B. de_DE-thorsten-medium für Piper"
+        }
+      }
+    }
+  },
+  "services": {
+    "refresh_all": {
+      "name": "Alle Verbindungen aktualisieren",
+      "description": "Aktualisiert sofort alle DB-Info-Einträge, statt auf deren Update-Intervall zu warten."
+    },
+    "search": {
+      "name": "Search trips",
+      "description": "Searches trips with the journey planner.",
+      "fields": {
+        "start": {
+          "name": "Start",
+          "description": "Stop, address, zone, person or 📍 Aktueller Standort"
+        },
+        "destination": {
+          "name": "Destination",
+          "description": "Like start"
+        },
+        "time": {
+          "name": "Time",
+          "description": "Departure (or arrival) time"
+        },
+        "arrival": {
+          "name": "Arrival",
+          "description": "Time is the arrival time"
+        }
+      }
+    },
+    "pin": {
+      "name": "Pin result",
+      "description": "Pins search result number index for its weekday (again = remove that weekday).",
+      "fields": {
+        "index": {
+          "name": "Result",
+          "description": "1 = first result"
+        },
+        "category": {
+          "name": "Card",
+          "description": "e.g. Hinweg"
+        },
+        "group": {
+          "name": "Group",
+          "description": "Group inside the card"
+        },
+        "lead": {
+          "name": "Lead",
+          "description": "Minutes before the first departure to leave"
+        },
+        "alerts": {
+          "name": "Alerts",
+          "description": "Alerts on"
+        }
+      }
+    },
+    "update_trip": {
+      "name": "Change pinned trip",
+      "description": "Changes card, group, lead, alerts, days or time of pinned trips.",
+      "fields": {
+        "trip": {
+          "name": "Trip",
+          "description": "Number (3), all, a card or a group"
+        },
+        "category": {
+          "name": "Card",
+          "description": ""
+        },
+        "group": {
+          "name": "Group",
+          "description": ""
+        },
+        "lead": {
+          "name": "Lead",
+          "description": ""
+        },
+        "alerts": {
+          "name": "Alerts",
+          "description": ""
+        },
+        "days": {
+          "name": "Days",
+          "description": "e.g. Mo,Mi"
+        },
+        "time": {
+          "name": "Time",
+          "description": "HH:MM of the first departure"
+        }
+      }
+    },
+    "set_alerts": {
+      "name": "Alerts on / off",
+      "description": "Switches the alerts of pinned trips.",
+      "fields": {
+        "trip": {
+          "name": "Trip",
+          "description": "Number (3), all, a card or a group"
+        },
+        "alerts": {
+          "name": "Alerts",
+          "description": "on, off or toggle"
+        }
+      }
+    },
+    "unpin": {
+      "name": "Remove pinned trip",
+      "description": "Deletes pinned trips.",
+      "fields": {
+        "trip": {
+          "name": "Trip",
+          "description": "Number (3), all, a card or a group"
+        }
+      }
+    },
+    "set_settings": {
+      "name": "Erinnerungs-Einstellungen ändern",
+      "description": "Ändert die Einstellungen der Erinnerungen (nur die angegebenen Felder).",
+      "fields": {
+        "fetching": {
+          "name": "Datenabruf",
+          "description": "Hauptschalter für den gesamten automatischen Datenabruf."
+        },
+        "push_on": {
+          "name": "Push-Benachrichtigung",
+          "description": ""
+        },
+        "notify_service": {
+          "name": "Benachrichtigungsdienst(e)",
+          "description": ""
+        },
+        "voice_on": {
+          "name": "Sprachansage",
+          "description": ""
+        },
+        "voice_mode": {
+          "name": "Sprachansage über",
+          "description": ""
+        },
+        "voice_script": {
+          "name": "Sprach-Skript",
+          "description": ""
+        },
+        "tts_entity": {
+          "name": "TTS-Dienst",
+          "description": ""
+        },
+        "tts_targets": {
+          "name": "Lautsprecher",
+          "description": ""
+        },
+        "tts_voice": {
+          "name": "TTS-Stimme (optional)",
+          "description": ""
+        },
+        "language": {
+          "name": "Sprache der Meldungen",
+          "description": ""
+        },
+        "me": {
+          "name": "Ich (für Aktueller Standort)",
+          "description": ""
+        },
+        "default_lead": {
+          "name": "Standard-Vorlauf (Min)",
+          "description": ""
+        },
+        "leave_soon": {
+          "name": "„Bald losgehen“-Erinnerung (Min vor dem Losgehen)",
+          "description": ""
+        },
+        "delay_threshold": {
+          "name": "Verspätungsalarm ab (Min)",
+          "description": ""
+        },
+        "check_interval": {
+          "name": "Prüfintervall (Min)",
+          "description": ""
+        },
+        "window": {
+          "name": "Überwachung ab (Min vor Abfahrt)",
+          "description": ""
+        }
+      }
+    },
+    "test_alert": {
+      "name": "Test-Erinnerung senden",
+      "description": "Sendet eine Test-Push-Nachricht und -Ansage mit den aktuellen Einstellungen."
+    },
+    "set_fetching": {
+      "name": "Datenabruf schalten",
+      "description": "Automatischen Datenabruf für die ganze Integration (Hauptschalter) oder nur für einzelne Routen pausieren oder fortsetzen. Manuelles Aktualisieren und Suchen funktionieren weiterhin.",
+      "fields": {
+        "fetching": {
+          "name": "Datenabruf",
+          "description": "on, off oder toggle."
+        },
+        "route": {
+          "name": "Route",
+          "description": "Titel oder Entry-ID der Route(n). Leer lassen für den Hauptschalter."
+        }
+      }
+    }
+  },
+  "selector": {
+    "connection_type": {
+      "options": {
+        "all": "Alle Verkehrsmittel",
+        "regional": "Nur Nahverkehr",
+        "long_distance": "Nur Fernverkehr",
+        "custom": "Benutzerdefiniert …"
+      }
+    },
+    "max_transfers": {
+      "options": {
+        "unbegrenzt": "Unbegrenzt",
+        "0": "Max. 0 Umstiege",
+        "1": "Max. 1 Umstieg",
+        "2": "Max. 2 Umstiege",
+        "3": "Max. 3 Umstiege",
+        "4": "Max. 4 Umstiege",
+        "5": "Max. 5 Umstiege",
+        "6": "Max. 6 Umstiege",
+        "7": "Max. 7 Umstiege",
+        "8": "Max. 8 Umstiege",
+        "9": "Max. 9 Umstiege"
+      }
+    },
+    "voice_mode": {
+      "options": {
+        "script": "Skript",
+        "tts": "Text-to-Speech"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Automatisch (Sprache von Home Assistant)",
+        "de": "Deutsch",
+        "en": "English"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "results": {
+        "name": "Ergebnisse"
+      },
+      "settings": {
+        "name": "Einstellungen"
+      },
+      "connection": {
+        "name": "Verbindung {number}"
+      }
+    },
+    "switch": {
+      "data_fetching": {
+        "name": "Datenabruf"
+      },
+      "arrival": {
+        "name": "Ankunftszeit verwenden"
+      },
+      "push_on": {
+        "name": "Push-Benachrichtigung"
+      },
+      "voice_on": {
+        "name": "Sprachansage"
+      },
+      "trip_alerts": {
+        "name": "Erinnerungen"
+      },
+      "use_custom_time": {
+        "name": "Benutzerdefinierte Zeit verwenden"
+      },
+      "use_arrival_time": {
+        "name": "Ankunftszeit verwenden"
+      },
+      "auto_update": {
+        "name": "Automatisch aktualisieren"
+      }
+    },
+    "number": {
+      "default_lead": {
+        "name": "Standard-Vorlauf"
+      },
+      "leave_soon": {
+        "name": "Bald-losgehen-Erinnerung"
+      },
+      "delay_threshold": {
+        "name": "Verspätungsalarm ab"
+      },
+      "check_interval": {
+        "name": "Prüfintervall"
+      },
+      "window": {
+        "name": "Überwachung ab"
+      },
+      "trip_lead": {
+        "name": "Vorlauf"
+      }
+    },
+    "text": {
+      "from": {
+        "name": "Start"
+      },
+      "to": {
+        "name": "Ziel"
+      }
+    },
+    "select": {
+      "pick_from": {
+        "name": "Start wählen"
+      },
+      "pick_to": {
+        "name": "Ziel wählen"
+      }
+    },
+    "datetime": {
+      "time": {
+        "name": "Reisezeit"
+      },
+      "travel_time": {
+        "name": "Reisezeit"
+      }
+    },
+    "button": {
+      "search": {
+        "name": "Suchen"
+      },
+      "now": {
+        "name": "Jetzt"
+      },
+      "swap": {
+        "name": "Tauschen"
+      },
+      "refresh": {
+        "name": "Aktualisieren"
+      }
+    }
+  },
+  "device": {
+    "planner": {
+      "name": "Fahrtplaner"
+    },
+    "trip": {
+      "name": "Fahrt {no}"
+    }
+  }
+}

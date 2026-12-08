@@ -1,0 +1,187 @@
+refresh_all:
+search:
+  fields:
+    start:
+      example: "📍 Aktueller Standort"
+      selector:
+        text:
+    destination:
+      example: "Duisburg Hamborn Rathaus"
+      selector:
+        text:
+    time:
+      selector:
+        datetime:
+    arrival:
+      selector:
+        boolean:
+pin:
+  fields:
+    index:
+      required: true
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 20
+    category:
+      selector:
+        text:
+    group:
+      selector:
+        text:
+    lead:
+      selector:
+        number:
+          min: 0
+          max: 90
+          unit_of_measurement: min
+    alerts:
+      selector:
+        boolean:
+update_trip:
+  fields:
+    trip:
+      required: true
+      example: "3"
+      selector:
+        text:
+    category:
+      selector:
+        text:
+    group:
+      selector:
+        text:
+    lead:
+      selector:
+        number:
+          min: 0
+          max: 90
+          unit_of_measurement: min
+    alerts:
+      selector:
+        boolean:
+    days:
+      example: "Mo,Mi"
+      selector:
+        text:
+    time:
+      example: "11:42"
+      selector:
+        text:
+set_alerts:
+  fields:
+    trip:
+      required: true
+      example: "Hinweg"
+      selector:
+        text:
+    alerts:
+      default: toggle
+      selector:
+        select:
+          options:
+            - "on"
+            - "off"
+            - toggle
+unpin:
+  fields:
+    trip:
+      required: true
+      example: "3"
+      selector:
+        text:
+set_settings:
+  fields:
+    fetching:
+      selector:
+        boolean:
+    push_on:
+      selector:
+        boolean:
+    notify_service:
+      example: "notify.mobile_app_my_phone"
+      selector:
+        text:
+    voice_on:
+      selector:
+        boolean:
+    voice_mode:
+      selector:
+        select:
+          options:
+            - script
+            - tts
+    voice_script:
+      selector:
+        entity:
+          domain: script
+    tts_entity:
+      selector:
+        entity:
+          domain: tts
+    tts_targets:
+      selector:
+        entity:
+          domain: media_player
+          multiple: true
+    tts_voice:
+      selector:
+        text:
+    language:
+      selector:
+        select:
+          options:
+            - ""
+            - de
+            - en
+    me:
+      selector:
+        entity:
+          domain:
+            - person
+            - device_tracker
+    default_lead:
+      selector:
+        number:
+          min: 0
+          max: 90
+          unit_of_measurement: min
+    leave_soon:
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: min
+    delay_threshold:
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: min
+    check_interval:
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: min
+    window:
+      selector:
+        number:
+          min: 15
+          max: 240
+          unit_of_measurement: min
+test_alert:
+set_fetching:
+  fields:
+    fetching:
+      default: toggle
+      selector:
+        select:
+          options:
+            - "on"
+            - "off"
+            - toggle
+    route:
+      selector:
+        text:

@@ -1,0 +1,477 @@
+{
+  "config": {
+    "step": {
+      "custom_types": {
+        "title": "Select means of transport",
+        "data": {
+          "Verkehrsmittel_Custom": "Means of transport"
+        },
+        "data_description": {
+          "Verkehrsmittel_Custom": "Only connections using these means of transport are shown."
+        }
+      },
+      "route": {
+        "title": "Set up DB Info",
+        "description": "Choose start and destination (a person or zone with coordinates) and the means of transport to use.",
+        "data": {
+          "Startpunkt": "Start",
+          "Ziel": "Destination",
+          "Verkehrsmittel": "Means of transport",
+          "Update Intervall": "Update interval (minutes)",
+          "Max_Umstiege": "Max. number of transfers"
+        },
+        "data_description": {
+          "Startpunkt": "Person or zone to search connections from. The entity's current coordinates are used.",
+          "Ziel": "Person or zone to search connections to.",
+          "Verkehrsmittel": "Which means of transport to include. \"Custom\" opens an additional step to pick individual ones.",
+          "Update Intervall": "How often (in minutes) connections are fetched again.",
+          "Max_Umstiege": "Maximum number of transfers per connection. \"Unlimited\" applies no limit."
+        }
+      },
+      "user": {
+        "title": "Set up DB Info Plus",
+        "menu_options": {
+          "planner": "Journey planner",
+          "route": "Route (fixed start and destination)"
+        }
+      },
+      "planner": {
+        "title": "Journey planner",
+        "data": {
+          "push_on": "Push notification",
+          "notify_service": "Notify service(s)",
+          "voice_on": "Voice announcement",
+          "voice_mode": "Voice via",
+          "voice_script": "Voice script",
+          "tts_entity": "TTS service",
+          "tts_targets": "Speakers",
+          "tts_voice": "TTS voice (optional)",
+          "language": "Language of the alerts",
+          "me": "Me (for current location)",
+          "default_lead": "Default lead time (min)",
+          "leave_soon": "\"Leave soon\" reminder (min before leaving)",
+          "delay_threshold": "Delay alert from (min)",
+          "check_interval": "Check interval (min)",
+          "window": "Start watching (min before departure)"
+        },
+        "data_description": {
+          "notify_service": "e.g. notify.mobile_app_my_phone (several: comma separated)",
+          "voice_script": "Gets the text as variable 'message'",
+          "tts_voice": "e.g. de_DE-thorsten-medium for Piper"
+        }
+      },
+      "reconfigure": {
+        "title": "Change route",
+        "description": "Choose a new start and destination for this route. Its entities, cards and automations stay the same.",
+        "data": {
+          "Startpunkt": "Start",
+          "Ziel": "Destination"
+        }
+      }
+    },
+    "error": {
+      "no_entities_with_coordinates": "No person or zone entities with coordinates found.",
+      "cannot_connect": "No connection could be found for this route. Check start/destination and try again.",
+      "already_configured": "A route with this start and destination already exists."
+    },
+    "abort": {
+      "already_configured": "An entry for this start/destination combination already exists.",
+      "reconfigure_successful": "The route was changed.",
+      "reconfigure_not_supported": "The journey planner has nothing to reconfigure – use its options instead."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "DB Info options",
+        "data": {
+          "Verkehrsmittel": "Means of transport",
+          "Update Intervall": "Update interval (minutes)",
+          "Max_Umstiege": "Max. number of transfers"
+        },
+        "data_description": {
+          "Verkehrsmittel": "Which means of transport to include. \"Custom\" opens an additional step to pick individual ones.",
+          "Update Intervall": "How often (in minutes) connections are fetched again.",
+          "Max_Umstiege": "Maximum number of transfers per connection. \"Unlimited\" applies no limit."
+        }
+      },
+      "custom_types": {
+        "title": "Select means of transport",
+        "data": {
+          "Verkehrsmittel_Custom": "Means of transport"
+        },
+        "data_description": {
+          "Verkehrsmittel_Custom": "Only connections using these means of transport are shown."
+        }
+      },
+      "planner": {
+        "title": "Journey planner",
+        "data": {
+          "push_on": "Push notification",
+          "notify_service": "Notify service(s)",
+          "voice_on": "Voice announcement",
+          "voice_mode": "Voice via",
+          "voice_script": "Voice script",
+          "tts_entity": "TTS service",
+          "tts_targets": "Speakers",
+          "tts_voice": "TTS voice (optional)",
+          "language": "Language of the alerts",
+          "me": "Me (for current location)",
+          "default_lead": "Default lead time (min)",
+          "leave_soon": "\"Leave soon\" reminder (min before leaving)",
+          "delay_threshold": "Delay alert from (min)",
+          "check_interval": "Check interval (min)",
+          "window": "Start watching (min before departure)"
+        },
+        "data_description": {
+          "notify_service": "e.g. notify.mobile_app_my_phone (several: comma separated)",
+          "voice_script": "Gets the text as variable 'message'",
+          "tts_voice": "e.g. de_DE-thorsten-medium for Piper"
+        }
+      }
+    }
+  },
+  "services": {
+    "refresh_all": {
+      "name": "Refresh all connections",
+      "description": "Immediately refreshes all DB Info entries instead of waiting for their update interval."
+    },
+    "search": {
+      "name": "Search trips",
+      "description": "Searches trips with the journey planner.",
+      "fields": {
+        "start": {
+          "name": "Start",
+          "description": "Stop, address, zone, person or 📍 Aktueller Standort"
+        },
+        "destination": {
+          "name": "Destination",
+          "description": "Like start"
+        },
+        "time": {
+          "name": "Time",
+          "description": "Departure (or arrival) time"
+        },
+        "arrival": {
+          "name": "Arrival",
+          "description": "Time is the arrival time"
+        }
+      }
+    },
+    "pin": {
+      "name": "Pin result",
+      "description": "Pins search result number index for its weekday (again = remove that weekday).",
+      "fields": {
+        "index": {
+          "name": "Result",
+          "description": "1 = first result"
+        },
+        "category": {
+          "name": "Card",
+          "description": "e.g. Hinweg"
+        },
+        "group": {
+          "name": "Group",
+          "description": "Group inside the card"
+        },
+        "lead": {
+          "name": "Lead",
+          "description": "Minutes before the first departure to leave"
+        },
+        "alerts": {
+          "name": "Alerts",
+          "description": "Alerts on"
+        }
+      }
+    },
+    "update_trip": {
+      "name": "Change pinned trip",
+      "description": "Changes card, group, lead, alerts, days or time of pinned trips.",
+      "fields": {
+        "trip": {
+          "name": "Trip",
+          "description": "Number (3), all, a card or a group"
+        },
+        "category": {
+          "name": "Card",
+          "description": ""
+        },
+        "group": {
+          "name": "Group",
+          "description": ""
+        },
+        "lead": {
+          "name": "Lead",
+          "description": ""
+        },
+        "alerts": {
+          "name": "Alerts",
+          "description": ""
+        },
+        "days": {
+          "name": "Days",
+          "description": "e.g. Mo,Mi"
+        },
+        "time": {
+          "name": "Time",
+          "description": "HH:MM of the first departure"
+        }
+      }
+    },
+    "set_alerts": {
+      "name": "Alerts on / off",
+      "description": "Switches the alerts of pinned trips.",
+      "fields": {
+        "trip": {
+          "name": "Trip",
+          "description": "Number (3), all, a card or a group"
+        },
+        "alerts": {
+          "name": "Alerts",
+          "description": "on, off or toggle"
+        }
+      }
+    },
+    "unpin": {
+      "name": "Remove pinned trip",
+      "description": "Deletes pinned trips.",
+      "fields": {
+        "trip": {
+          "name": "Trip",
+          "description": "Number (3), all, a card or a group"
+        }
+      }
+    },
+    "set_settings": {
+      "name": "Change alert settings",
+      "description": "Changes the alert settings of the journey planner (only the given fields).",
+      "fields": {
+        "fetching": {
+          "name": "Data fetching",
+          "description": "Master switch for all automatic data fetching."
+        },
+        "push_on": {
+          "name": "Push notification",
+          "description": ""
+        },
+        "notify_service": {
+          "name": "Notify service(s)",
+          "description": ""
+        },
+        "voice_on": {
+          "name": "Voice announcement",
+          "description": ""
+        },
+        "voice_mode": {
+          "name": "Voice via",
+          "description": ""
+        },
+        "voice_script": {
+          "name": "Voice script",
+          "description": ""
+        },
+        "tts_entity": {
+          "name": "TTS service",
+          "description": ""
+        },
+        "tts_targets": {
+          "name": "Speakers",
+          "description": ""
+        },
+        "tts_voice": {
+          "name": "TTS voice (optional)",
+          "description": ""
+        },
+        "language": {
+          "name": "Language of the alerts",
+          "description": ""
+        },
+        "me": {
+          "name": "Me (for current location)",
+          "description": ""
+        },
+        "default_lead": {
+          "name": "Default lead time (min)",
+          "description": ""
+        },
+        "leave_soon": {
+          "name": "\"Leave soon\" reminder (min before leaving)",
+          "description": ""
+        },
+        "delay_threshold": {
+          "name": "Delay alert from (min)",
+          "description": ""
+        },
+        "check_interval": {
+          "name": "Check interval (min)",
+          "description": ""
+        },
+        "window": {
+          "name": "Start watching (min before departure)",
+          "description": ""
+        }
+      }
+    },
+    "test_alert": {
+      "name": "Send test alert",
+      "description": "Sends a test push message and announcement with the current settings."
+    },
+    "set_fetching": {
+      "name": "Set data fetching",
+      "description": "Pause or resume automatic data fetching for the whole integration (master switch) or only for some routes. Manual refresh and search keep working while paused.",
+      "fields": {
+        "fetching": {
+          "name": "Fetching",
+          "description": "on, off or toggle."
+        },
+        "route": {
+          "name": "Route",
+          "description": "Route title(s) or entry id(s). Leave empty for the master switch."
+        }
+      }
+    }
+  },
+  "selector": {
+    "connection_type": {
+      "options": {
+        "all": "All means of transport",
+        "regional": "Regional transport only",
+        "long_distance": "Long-distance only",
+        "custom": "Custom …"
+      }
+    },
+    "max_transfers": {
+      "options": {
+        "unbegrenzt": "Unlimited",
+        "0": "Max. 0 transfers",
+        "1": "Max. 1 transfer",
+        "2": "Max. 2 transfers",
+        "3": "Max. 3 transfers",
+        "4": "Max. 4 transfers",
+        "5": "Max. 5 transfers",
+        "6": "Max. 6 transfers",
+        "7": "Max. 7 transfers",
+        "8": "Max. 8 transfers",
+        "9": "Max. 9 transfers"
+      }
+    },
+    "voice_mode": {
+      "options": {
+        "script": "Script",
+        "tts": "Text-to-speech"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Automatic (Home Assistant language)",
+        "de": "Deutsch",
+        "en": "English"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "results": {
+        "name": "Results"
+      },
+      "settings": {
+        "name": "Settings"
+      },
+      "connection": {
+        "name": "Connection {number}"
+      }
+    },
+    "switch": {
+      "data_fetching": {
+        "name": "Data fetching"
+      },
+      "arrival": {
+        "name": "Use arrival time"
+      },
+      "push_on": {
+        "name": "Push notification"
+      },
+      "voice_on": {
+        "name": "Voice announcement"
+      },
+      "trip_alerts": {
+        "name": "Alerts"
+      },
+      "use_custom_time": {
+        "name": "Use custom time"
+      },
+      "use_arrival_time": {
+        "name": "Use arrival time"
+      },
+      "auto_update": {
+        "name": "Update automatically"
+      }
+    },
+    "number": {
+      "default_lead": {
+        "name": "Default lead time"
+      },
+      "leave_soon": {
+        "name": "Leave-soon reminder"
+      },
+      "delay_threshold": {
+        "name": "Delay alert from"
+      },
+      "check_interval": {
+        "name": "Check interval"
+      },
+      "window": {
+        "name": "Watch from"
+      },
+      "trip_lead": {
+        "name": "Lead time"
+      }
+    },
+    "text": {
+      "from": {
+        "name": "Start"
+      },
+      "to": {
+        "name": "Destination"
+      }
+    },
+    "select": {
+      "pick_from": {
+        "name": "Choose start"
+      },
+      "pick_to": {
+        "name": "Choose destination"
+      }
+    },
+    "datetime": {
+      "time": {
+        "name": "Travel time"
+      },
+      "travel_time": {
+        "name": "Travel time"
+      }
+    },
+    "button": {
+      "search": {
+        "name": "Search"
+      },
+      "now": {
+        "name": "Now"
+      },
+      "swap": {
+        "name": "Swap"
+      },
+      "refresh": {
+        "name": "Refresh"
+      }
+    }
+  },
+  "device": {
+    "planner": {
+      "name": "Journey planner"
+    },
+    "trip": {
+      "name": "Trip {no}"
+    }
+  }
+}

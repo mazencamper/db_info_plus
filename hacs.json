@@ -1,0 +1,11 @@
+{
+  "name": "DB Info Plus",
+  "render_readme": true,
+  "country": [
+    "DE",
+    "AT",
+    "CH"
+  ],
+  "homeassistant": "2025.4.0",
+  "content_in_root": false
+}
