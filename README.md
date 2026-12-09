@@ -14,7 +14,8 @@ DB Info Plus is a fork of [DB Info](https://github.com/EiS94/db_info) by EiS94 (
 
 - **Free search**: start and destination can be a stop, an address, a zone, a person or `📍 Aktueller Standort` (your phone's GPS). Departure or arrival time.
 - **Same data as the DB app**: DB Navigator first; EFA (VRR, efa.de) and transitous.org as fallback.
-- **Pin trips with a bell 🔔**: a pinned trip repeats every week on its weekday and time. Pin the same trip on another day to add that day.
+- **Pin trips with a bell 🔔**: a pinned trip repeats every week on its weekday and time. Pin the same trip on another day to add that day. Connections of a **route** can be pinned the same way (bell on the route card, or service `pin` with `entity_id`).
+- **Where is my bus?** Shortly before you leave, a pinned trip shows where its first vehicle is right now and how many stops it still has to your stop (attribute `approach`, live data of DB Navigator only).
 - **One device per pinned trip**, with:
   - `sensor` – next departure (live), all connection details as attributes
   - `switch` – alerts of this trip on / off
@@ -74,7 +75,7 @@ Every route (start → destination entry): 5 connection sensors, `button … Ref
 | Service | Fields |
 |---|---|
 | `db_info_plus.search` | `start`, `destination`, `time`, `arrival` – returns the results |
-| `db_info_plus.pin` | `index` (result number), `category` (card), `group`, `lead`, `alerts` |
+| `db_info_plus.pin` | `index` (result number) **or** `entity_id` (connection sensor of a route), `category` (card), `group`, `lead`, `alerts` |
 | `db_info_plus.update_trip` | `trip` (number, id, `all`, card or group name) + `category`, `group`, `lead`, `alerts`, `days` (`Mo,Mi`), `time` (`11:42`) |
 | `db_info_plus.set_alerts` | `trip`, `alerts`: `on` / `off` / `toggle` |
 | `db_info_plus.unpin` | `trip` |
@@ -146,6 +147,8 @@ Fahrtplaner für Home Assistant: beliebige Fahrten suchen, mit 🔔 merken und *
 
 - Start / Ziel: Haltestelle, Adresse, Zone, Person oder `📍 Aktueller Standort`; Abfahrt oder Ankunft.
 - Ressourcen sparen: Hauptschalter *Datenabruf* stoppt alle automatischen Abrufe (Routen und Überwachung), jede Route hat zusätzlich *Automatisch aktualisieren*. Aktualisieren-Knopf und Suche funktionieren weiter. Dienst `db_info_plus.set_fetching`.
+- Fahrten auch direkt aus einer **Route** merken (🔔 auf der Routen-Karte).
+- Kurz vor dem Losgehen zeigt eine gemerkte Fahrt, **wo der erste Bus gerade ist** und wie viele Halte er noch bis zu deiner Haltestelle hat (nur mit Live-Daten).
 - Gemerkte Fahrt = eigenes Gerät mit Sensor, Schalter „Erinnerungen“ und Zahl „Vorlauf“ – steuerbar per Automation.
 - Erinnerungen: Push an beliebige Notify-Dienste, Ansage über eigenes Skript oder direkt per TTS auf beliebige Lautsprecher, Deutsch oder Englisch.
 - Einrichtung: *Einstellungen › Geräte & Dienste › Integration hinzufügen › DB Info Plus › Fahrtplaner*.
