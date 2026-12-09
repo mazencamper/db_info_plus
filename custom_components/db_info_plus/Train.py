@@ -9,7 +9,10 @@ from .TrainProblem import (
 
 
 class Train:
-    def __init__(self, name, direction, stops, notes, cancelled=False):
+    def __init__(self, name, direction, stops, notes, cancelled=False, trip_id=None):
+        # trip_id: id of the whole vehicle run (DB Navigator "zuglaufId"),
+        # used to look up where the vehicle is before you get on
+        self.trip_id = trip_id
         self.name = name.replace(" InterCityExpress", "").replace("R-Bahn ", "").replace("S-Bahn ", "")
         self.direction = direction
         self.stops = stops
@@ -115,6 +118,8 @@ class Train:
                     }
                     for stop in self.stops
                 ]
+                if self.trip_id:
+                    attributes["Trip Id"] = self.trip_id
         return attributes
 
     def get_notes(self):
@@ -157,4 +162,7 @@ def parse_train(json_data):
     stops = []
     for stop in json_data.get("halte", []):
         stops.append(parse_stop(stop))
-    return Train(name, destination, stops, note_texts(raw_notes), cancelled)
+    return Train(
+        name, destination, stops, note_texts(raw_notes), cancelled,
+        trip_id=json_data.get("zuglaufId") if name != "Fußweg" else None,
+    )

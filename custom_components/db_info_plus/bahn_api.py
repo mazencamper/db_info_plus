@@ -2,13 +2,14 @@ from datetime import datetime, timedelta, timezone
 import asyncio
 import logging
 import uuid
+from urllib.parse import quote
 
 import aiohttp
 import curl_cffi
 
 from .Journey import Journey, parse_trip
 from .Train import Train
-from .Stop import Stop, ensure_aware
+from .Stop import Stop, ensure_aware, format_time, parse_stop
 from .const import (
     API_TIME_ZONE,
     CONNECTION_REGIONAL,
@@ -787,6 +788,61 @@ async def _fetch_from_dbnav_api(
         _LOGGER.debug("DB API '%s' returned no usable journeys", name)
 
     return {"name": name, "url": url, "journeys": journeys}
+
+
+DBNAV_RUN_URL = "https://app.services-bahn.de/mob/zuglauf/"
+_DBNAV_RUN_CONTENT_TYPES = (
+    "application/x.db.vendo.mob.zuglauf.v2+json",
+    "application/x.db.vendo.mob.zuglauf.v1+json",
+)
+
+
+async def get_vehicle_run(session, trip_id):
+    """All stops of one vehicle run (DB Navigator "zuglauf"), with live times.
+
+    trip_id is the "zuglaufId" of a leg. Returns a list of stop dicts in the
+    same shape as the "Stops" of a leg (Name, Arrival/Departure Time (Real)),
+    or None if the run could not be loaded.
+    """
+    if not trip_id or session is None:
+        return None
+    url = DBNAV_RUN_URL + quote(str(trip_id), safe="")
+    for content_type in _DBNAV_RUN_CONTENT_TYPES:
+        headers = {**_dbnav_headers(), "Accept": content_type, "Content-Type": content_type}
+        try:
+            response = await session.get(
+                url,
+                headers=headers,
+                timeout=_DBNAV_REQUEST_TIMEOUT,
+                impersonate=_DBNAV_IMPERSONATE,
+            )
+        except Exception as err:  # pylint: disable=broad-except
+            _LOGGER.debug("Vehicle run %s not reachable: %s: %s", trip_id, type(err).__name__, err)
+            return None
+        if response.status_code in (406, 415):
+            continue  # try the other content version
+        if response.status_code != 200:
+            _LOGGER.debug(
+                "Vehicle run %s: status %s: %s", trip_id, response.status_code, response.text[:300]
+            )
+            return None
+        try:
+            data = response.json()
+            stops = [parse_stop(raw) for raw in data.get("halte", [])]
+        except Exception as err:  # pylint: disable=broad-except
+            _LOGGER.debug("Vehicle run %s: invalid data: %s: %s", trip_id, type(err).__name__, err)
+            return None
+        return [
+            {
+                "Name": stop.name,
+                "Arrival Time": format_time(stop.arrival_time),
+                "Arrival Time Real": format_time(stop.arrival_time_real),
+                "Departure Time": format_time(stop.departure_time),
+                "Departure Time Real": format_time(stop.departure_time_real),
+            }
+            for stop in stops
+        ] or None
+    return None
 
 
 def _finalize_result(result, max_transfers, time, include_stops=False):

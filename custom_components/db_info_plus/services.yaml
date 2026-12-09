@@ -18,12 +18,17 @@ search:
 pin:
   fields:
     index:
-      required: true
-      default: 1
+      example: 1
       selector:
         number:
           min: 1
           max: 20
+    entity_id:
+      example: "sensor.home_work_connection_1"
+      selector:
+        entity:
+          integration: db_info_plus
+          domain: sensor
     category:
       selector:
         text:

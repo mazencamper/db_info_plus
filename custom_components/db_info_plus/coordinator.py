@@ -68,6 +68,8 @@ class DBInfoUpdateCoordinator(DataUpdateCoordinator):
         # _force lets manual refreshes through while paused.
         self._force = False
         self._unsub_control = None
+        # time of the last successful fetch (shown by the cards)
+        self.last_fetch: datetime | None = None
 
         # Time settings of this entry, owned by the coordinator and written
         # by the switch/datetime entities (see set_time_setting). They are
@@ -228,7 +230,7 @@ class DBInfoUpdateCoordinator(DataUpdateCoordinator):
                 entry.data.get(CONF_MAX_TRANSFERS, DEFAULT_MAX_TRANSFERS),
             )
 
-            return await get_trip_info(
+            result = await get_trip_info(
                 start_coords,
                 dest_coords,
                 connection_type=connection_type,
@@ -240,6 +242,8 @@ class DBInfoUpdateCoordinator(DataUpdateCoordinator):
                 http_session=async_get_clientsession(self.hass),
                 dbnav_session=async_get_dbnav_session(self.hass),
             )
+            self.last_fetch = dt_util.now()
+            return result
 
         except UpdateFailed:
             raise

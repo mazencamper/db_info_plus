@@ -159,12 +159,16 @@
       }
     },
     "pin": {
-      "name": "Pin result",
-      "description": "Pins search result number index for its weekday (again = remove that weekday).",
+      "name": "Pin connection",
+      "description": "Pins search result number index, or a connection of a route (entity_id), for its weekday (again = remove that weekday).",
       "fields": {
         "index": {
           "name": "Result",
-          "description": "1 = first result"
+          "description": "1 = first search result"
+        },
+        "entity_id": {
+          "name": "Route connection",
+          "description": "Connection sensor of a route (instead of index)"
         },
         "category": {
           "name": "Card",

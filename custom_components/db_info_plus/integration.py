@@ -9,9 +9,10 @@ import homeassistant.helpers.config_validation as cv
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_ENTRY_TYPE, DOMAIN, ENTRY_TYPE_PLANNER
+from .const import CONF_DESTINATION, CONF_ENTRY_TYPE, CONF_START, DOMAIN, ENTRY_TYPE_PLANNER
 from .control import FetchControl
 from .coordinator import DBInfoUpdateCoordinator
 from .sessions import async_close_dbnav_session
@@ -36,6 +37,39 @@ def _planner(hass: HomeAssistant):
         if _is_planner(entry) and entry.state is ConfigEntryState.LOADED:
             return entry.runtime_data
     raise HomeAssistantError("DB Info Plus: kein Fahrtplaner eingerichtet")
+
+
+def get_planner(hass: HomeAssistant):
+    """The loaded journey planner, or None."""
+    try:
+        return _planner(hass)
+    except HomeAssistantError:
+        return None
+
+
+def _route_connection(hass: HomeAssistant, entity_id: str) -> tuple[dict, dict]:
+    """Journey and start/destination of a route connection sensor."""
+    reg = er.async_get(hass)
+    ent = reg.async_get(entity_id)
+    entry = hass.config_entries.async_get_entry(ent.config_entry_id) if ent and ent.config_entry_id else None
+    if ent is None or ent.platform != DOMAIN or entry is None or _is_planner(entry):
+        raise HomeAssistantError(f"{entity_id} ist keine Verbindung einer DB Info Plus Route")
+    try:
+        index = int(str(ent.unique_id).rsplit("_", 1)[1]) - 1
+    except (IndexError, ValueError) as err:
+        raise HomeAssistantError(f"{entity_id} ist keine Verbindung einer DB Info Plus Route") from err
+    coordinator = getattr(entry, "runtime_data", None)
+    journey = ((getattr(coordinator, "data", None) or {}).get("journeys") or {}).get(index)
+    if not journey:
+        raise HomeAssistantError(f"{entity_id}: keine Verbindung vorhanden")
+    places = []
+    for key in (CONF_START, CONF_DESTINATION):
+        state = hass.states.get(entry.data.get(key) or "")
+        if state is None or "latitude" not in state.attributes or "longitude" not in state.attributes:
+            raise HomeAssistantError(f"{entry.data.get(key)} hat keine Koordinaten")
+        places.append(([float(state.attributes["latitude"]), float(state.attributes["longitude"])], state.name))
+    origin = {"start": places[0][0], "dest": places[1][0], "from": places[0][1], "to": places[1][1]}
+    return dict(journey), origin
 
 
 def _trip_summary(trip: dict) -> dict:
@@ -91,9 +125,16 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
     async def async_pin(call: ServiceCall) -> ServiceResponse:
         planner = _planner(hass)
+        journey = origin = None
+        if call.data.get("entity_id"):
+            journey, origin = _route_connection(hass, call.data["entity_id"])
+        elif call.data.get("index") is None:
+            raise HomeAssistantError("index oder entity_id angeben")
         try:
             trip = await planner.async_pin(
-                call.data["index"],
+                call.data.get("index"),
+                journey=journey,
+                origin=origin,
                 category=call.data.get("category"),
                 group=call.data.get("group"),
                 lead=call.data.get("lead"),
@@ -105,7 +146,11 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
     hass.services.async_register(
         DOMAIN, "pin", async_pin,
-        schema=vol.Schema({vol.Required("index"): vol.Coerce(int), **trip_fields}),
+        schema=vol.Schema({
+            vol.Optional("index"): vol.Coerce(int),
+            vol.Optional("entity_id"): cv.entity_id,
+            **trip_fields,
+        }),
         supports_response=SupportsResponse.OPTIONAL,
     )
 

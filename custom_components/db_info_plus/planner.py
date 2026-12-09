@@ -29,7 +29,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .bahn_api import TripSourcesUnavailable, get_trip_info
+from .bahn_api import TripSourcesUnavailable, get_trip_info, get_vehicle_run
 from .control import fetching_active, get_control
 from .const import (
     API_TIME_ZONE,
@@ -71,6 +71,7 @@ _LOGGER = logging.getLogger(__name__)
 STORE_VERSION = 1
 NO_DATA_AFTER = 3      # failed checks in a row before "no live data"
 ARRIVAL_CHANGE = 2     # minutes the arrival must move for an alert
+APPROACH_BEFORE = 20   # follow the first vehicle from this many minutes before leaving home
 # monitoring fields whose change is worth writing to disk
 PERSIST_KEYS = ("status", "found", "announced", "changes", "ann_arr", "soon", "now", "nodata")
 WALK = "Fußweg"
@@ -236,6 +237,61 @@ def locate(trains: list[dict], now: datetime) -> dict | None:
                     "time": format_time(arr if i else _rt(stop, "Departure")),
                 }
     return result
+
+
+def approach(run: list[dict], train: dict, now: datetime) -> dict | None:
+    """Where the vehicle you are going to take is now, before you get on.
+
+    run is the whole vehicle run (all its stops, see get_vehicle_run), train
+    is the first leg of the trip. Uses live times only: returns None when the
+    run has no live data or the vehicle has already left your stop.
+    """
+    stops = (train.get("Stops") or [])
+    board = stops[0] if stops else {"Name": train.get("Departure"), "Departure Time": train.get("Departure Time")}
+    name = board.get("Name")
+    planned = parse_time(board.get("Departure Time"))
+    idx = None
+    for i, stop in enumerate(run):
+        if stop.get("Name") != name:
+            continue
+        if idx is None:
+            idx = i
+        if planned and parse_time(stop.get("Departure Time")) == planned:
+            idx = i
+            break
+    if idx is None:
+        return None
+    before = run[: idx + 1]
+    if not any(_rt(s, "Arrival") or _rt(s, "Departure") for s in before):
+        return None  # no live data for this vehicle
+    left = _rt(run[idx], "Departure")
+    if left and left <= now - timedelta(seconds=30):
+        return None  # already left your stop
+    cur = None
+    for i, stop in enumerate(before):
+        seen = _rt(stop, "Arrival") or (_rt(stop, "Departure") if i == 0 else None)
+        if seen is not None and seen <= now:
+            cur = i
+    line = train.get("Name")
+    if cur is None:
+        first_dep = _rt(run[0], "Departure") or parse_time(run[0].get("Departure Time"))
+        return {
+            "line": line,
+            "stop": run[0].get("Name"),
+            "stops_away": idx,
+            "not_started": True,
+            "time": format_time(first_dep),
+        }
+    nxt = run[cur + 1] if cur < idx else None
+    return {
+        "line": line,
+        "stop": before[cur].get("Name"),
+        "stops_away": idx - cur,
+        "at_your_stop": cur == idx,
+        "next": nxt.get("Name") if nxt else None,
+        "next_time": format_time(_rt(nxt, "Arrival") or parse_time(nxt.get("Arrival Time"))) if nxt else None,
+        "time": format_time(_rt(before[cur], "Arrival") or _rt(before[cur], "Departure")),
+    }
 
 
 def hm(value: datetime | None) -> str:
@@ -476,6 +532,7 @@ class Planner:
         error = ""
         connections: list[dict] = []
         query = {"from": start, "to": destination, "time": when.isoformat(), "arrival": arrival}
+        searched = dt_util.now().isoformat()
         try:
             try:
                 s = await self.async_resolve(start)
@@ -509,6 +566,7 @@ class Planner:
         except Exception as err:  # pylint: disable=broad-except
             _LOGGER.exception("Search failed")
             error = f"Fehler: {err}"
+        query["searched"] = searched
         self.results, self.query, self.error, self.searching = connections, query, error, False
         self._save()
         async_dispatcher_send(self.hass, SIGNAL_PLANNER)
@@ -542,12 +600,21 @@ class Planner:
                 return True
         return False
 
-    async def async_pin(self, index: int, category=None, group=None, lead=None, alerts=None) -> dict | None:
-        """Pin result number index (1-based). Same trip again on its weekday = remove that weekday."""
+    async def async_pin(self, index: int | None = None, category=None, group=None, lead=None, alerts=None,
+                        journey: dict | None = None, origin: dict | None = None) -> dict | None:
+        """Pin a connection. Same trip again on its weekday = remove that weekday.
+
+        Either index (1-based number of the search results) or journey plus
+        origin ({"start": [lat, lon], "dest": [lat, lon], "from": label,
+        "to": label}, e.g. a connection of a route sensor).
+        """
         async with self._lock:
-            if not 1 <= int(index) <= len(self.results):
-                raise ValueError(f"Kein Ergebnis Nr. {index}")
-            journey = self.results[int(index) - 1]
+            if journey is None:
+                if index is None or not 1 <= int(index) <= len(self.results):
+                    raise ValueError(f"Kein Ergebnis Nr. {index}")
+                journey = self.results[int(index) - 1]
+                origin = self.query
+            origin = origin or {}
             dep = first_departure(journey)
             if dep is None:
                 raise ValueError("Verbindung ohne Abfahrtszeit")
@@ -558,7 +625,7 @@ class Planner:
             fields = self._fields(category, group, lead, alerts)
 
             for trip in list(self.trips.values()):
-                if trip["sig"] == sig and trip["time"] == hhmm and trip["start"] == self.query.get("start") and trip["dest"] == self.query.get("dest"):
+                if trip["sig"] == sig and trip["time"] == hhmm and trip["start"] == origin.get("start") and trip["dest"] == origin.get("dest"):
                     if weekday in trip["days"]:
                         trip["days"] = [d for d in trip["days"] if d != weekday]
                         if not trip["days"]:
@@ -579,10 +646,10 @@ class Planner:
                 "sig": sig,
                 "time": hhmm,
                 "days": [weekday],
-                "start": self.query.get("start"),
-                "dest": self.query.get("dest"),
-                "start_label": self.query.get("from"),
-                "dest_label": self.query.get("to"),
+                "start": origin.get("start"),
+                "dest": origin.get("dest"),
+                "start_label": origin.get("from"),
+                "dest_label": origin.get("to"),
                 "template": shift_journey(journey, 0),
                 "template_date": local.date().isoformat(),
                 "category": "",
@@ -697,6 +764,8 @@ class Planner:
             journey = live["journey"]
         status = live.get("status") if live and start and live.get("start") == start.isoformat() else None
         position = live.get("position") if status else None
+        near = live.get("approach") if status else None
+        checked = live.get("checked") if live and start and live.get("start") == start.isoformat() else None
         dep_real = first_departure_real(journey) or start
         leave = dep_real - timedelta(minutes=int(trip.get("lead", 0))) if dep_real else None
         return {
@@ -717,6 +786,8 @@ class Planner:
             "date": start.astimezone(API_TIME_ZONE).date().isoformat() if start else None,
             "status": status or ("planned" if start else "none"),
             "position": position,
+            "approach": near,
+            "checked": checked,
             "leave_time": format_time(leave),
             "paused": self.paused,
         }
@@ -781,10 +852,34 @@ class Planner:
                     break
             if found:
                 break
-        self._apply(trip, start, planned, found, error)
+        near = None
+        if found is not None:
+            near = await self._async_approach(trip, found)
+        self._apply(trip, start, planned, found, error, near)
+
+    async def _async_approach(self, trip: dict, found: dict) -> dict | None:
+        """Position of the first vehicle while you are waiting for it."""
+        trains = trains_of(found)
+        if not trains:
+            return None
+        first = trains[0]
+        trip_id = first.get("Trip Id")
+        dep = parse_time(first.get("Departure Time Real")) or parse_time(first.get("Departure Time"))
+        now = dt_util.now()
+        if not trip_id or dep is None:
+            return None
+        lead = int(trip.get("lead", 0))
+        if not (dep - timedelta(minutes=lead + APPROACH_BEFORE) <= now <= dep + timedelta(minutes=2)):
+            return None
+        try:
+            run = await get_vehicle_run(async_get_dbnav_session(self.hass), trip_id)
+        except Exception:  # pylint: disable=broad-except
+            _LOGGER.debug("Vehicle run of %s could not be loaded", trip.get("name"), exc_info=True)
+            return None
+        return approach(run, first, now) if run else None
 
     @callback
-    def _apply(self, trip: dict, start: datetime, planned: dict, found: dict | None, error) -> None:
+    def _apply(self, trip: dict, start: datetime, planned: dict, found: dict | None, error, near: dict | None = None) -> None:
         now = dt_util.now()
         prev = self.live.get(trip["id"]) or {}
         if prev.get("start") != start.isoformat():
@@ -820,6 +915,10 @@ class Planner:
         dep_real = first_departure_real(journey) or start
 
         position = locate(trains, now) if found is not None else prev.get("position")
+        if position:
+            near = None  # on board: the normal position takes over
+        elif found is None:
+            near = prev.get("approach")
 
         if found is None:
             if not error and prev.get("found"):
@@ -1008,6 +1107,7 @@ class Planner:
             "fails": fails,
             "nodata": nodata_due or (prev.get("nodata", False) and fails > 0),
             "position": position,
+            "approach": near,
             "soon": prev.get("soon", False) or send_soon or send_now,
             "now": prev.get("now", False) or send_now,
             "checked": now.isoformat(),
